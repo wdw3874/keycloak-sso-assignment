@@ -14,9 +14,11 @@
   },
   "license": "MIT",
   "dependencies": {
+    "@peculiar/x509": "^3.1.0",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
     "express-session": "^1.18.1",
-    "jose": "^5.9.6"
+    "jose": "^5.9.6",
+    "reflect-metadata": "^0.2.2"
   }
 }
