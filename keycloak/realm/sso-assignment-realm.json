@@ -7,7 +7,10 @@
   "loginWithEmailAllowed": true,
   "rememberMe": false,
   "internationalizationEnabled": true,
-  "supportedLocales": ["ko", "en"],
+  "supportedLocales": [
+    "ko",
+    "en"
+  ],
   "defaultLocale": "ko",
   "accessTokenLifespan": 1800,
   "ssoSessionIdleTimeout": 3600,
@@ -15,14 +18,20 @@
   "eventsEnabled": true,
   "eventsExpiration": 86400,
   "enabledEventTypes": [
-    "LOGIN", "LOGIN_ERROR", "CODE_TO_TOKEN", "CODE_TO_TOKEN_ERROR",
-    "LOGOUT", "LOGOUT_ERROR", "USER_INFO_REQUEST", "USER_INFO_REQUEST_ERROR"
+    "LOGIN",
+    "LOGIN_ERROR",
+    "CODE_TO_TOKEN",
+    "CODE_TO_TOKEN_ERROR",
+    "LOGOUT",
+    "LOGOUT_ERROR",
+    "USER_INFO_REQUEST",
+    "USER_INFO_REQUEST_ERROR"
   ],
   "clients": [
     {
       "clientId": "service-a",
       "name": "서비스 A - INU Mall",
-      "description": "OAuth Client #1 (localhost:9000)",
+      "description": "OAuth Client #1 (https://localhost:9000)",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
@@ -34,14 +43,20 @@
       "serviceAccountsEnabled": false,
       "consentRequired": false,
       "frontchannelLogout": false,
-      "rootUrl": "http://localhost:9000",
+      "rootUrl": "https://localhost:9000",
       "baseUrl": "/",
-      "redirectUris": ["http://localhost:9000/callback"],
-      "webOrigins": ["http://localhost:9000"],
+      "redirectUris": [
+        "https://localhost:9000/callback",
+        "http://localhost:9000/callback"
+      ],
+      "webOrigins": [
+        "https://localhost:9000",
+        "http://localhost:9000"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:9000/*",
-        "backchannel.logout.url": "http://host.docker.internal:9000/backchannel-logout",
+        "post.logout.redirect.uris": "https://localhost:9000/*##http://localhost:9000/*",
+        "backchannel.logout.url": "https://host.docker.internal:9000/backchannel-logout",
         "backchannel.logout.session.required": "true",
         "backchannel.logout.revoke.offline.tokens": "false"
       },
@@ -63,7 +78,7 @@
     {
       "clientId": "service-b",
       "name": "서비스 B - INU Secure Notes",
-      "description": "OAuth Client #2 (localhost:9001)",
+      "description": "OAuth Client #2 (https://localhost:9001)",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
@@ -75,14 +90,20 @@
       "serviceAccountsEnabled": false,
       "consentRequired": false,
       "frontchannelLogout": false,
-      "rootUrl": "http://localhost:9001",
+      "rootUrl": "https://localhost:9001",
       "baseUrl": "/",
-      "redirectUris": ["http://localhost:9001/callback"],
-      "webOrigins": ["http://localhost:9001"],
+      "redirectUris": [
+        "https://localhost:9001/callback",
+        "http://localhost:9001/callback"
+      ],
+      "webOrigins": [
+        "https://localhost:9001",
+        "http://localhost:9001"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:9001/*",
-        "backchannel.logout.url": "http://host.docker.internal:9001/backchannel-logout",
+        "post.logout.redirect.uris": "https://localhost:9001/*##http://localhost:9001/*",
+        "backchannel.logout.url": "https://host.docker.internal:9001/backchannel-logout",
         "backchannel.logout.session.required": "true",
         "backchannel.logout.revoke.offline.tokens": "false"
       },
@@ -110,7 +131,13 @@
       "emailVerified": true,
       "firstName": "Alice",
       "lastName": "Kim",
-      "credentials": [{ "type": "password", "value": "alice1234", "temporary": false }]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice1234",
+          "temporary": false
+        }
+      ]
     },
     {
       "username": "bob",
@@ -119,7 +146,13 @@
       "emailVerified": true,
       "firstName": "Bob",
       "lastName": "Lee",
-      "credentials": [{ "type": "password", "value": "bob1234", "temporary": false }]
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bob1234",
+          "temporary": false
+        }
+      ]
     }
   ]
 }

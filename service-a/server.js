@@ -5,12 +5,12 @@
  */
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { createClientApp, loadEnv } = require('../lib/client-app');
+const { createClientApp, loadEnv, scheme } = require('../lib/client-app');
 const receipts = require('./receipts');
 
 loadEnv(__dirname);
 const env = process.env;
-const BASE_URL = env.BASE_URL || 'http://localhost:9000';
+const BASE_URL = env.BASE_URL || `${scheme}://localhost:9000`;
 
 const { app, start, requireLogin, verifyCsrf } = createClientApp({
   short: '서비스 A',
@@ -23,11 +23,12 @@ const { app, start, requireLogin, verifyCsrf } = createClientApp({
   clientId: env.KEYCLOAK_CLIENT_ID || 'service-a',
   clientSecret: env.KEYCLOAK_CLIENT_SECRET || 'service-a-secret',
   redirectUri: env.KEYCLOAK_CALLBACK_URL || `${BASE_URL}/callback`,
-  resourceServer: env.RESOURCE_SERVER_URL || 'http://localhost:9002',
+  resourceServer: env.RESOURCE_SERVER_URL || `${scheme}://localhost:9002`,
+  attackerUrl: env.ATTACKER_URL || 'http://127.0.0.1:3000',
   cookieName: 'serviceA.sid',
   viewsDir: path.join(__dirname, 'views'),
   feature: { href: '/products', label: '🛍️ 상품 · 주문' },
-  other: { short: '서비스 B', name: 'Secure Notes', url: env.OTHER_SERVICE_URL || 'http://localhost:9001', featureHref: '/notes' },
+  other: { short: '서비스 B', name: 'Secure Notes', url: env.OTHER_SERVICE_URL || `${scheme}://localhost:9001`, featureHref: '/notes' },
   description: '캠퍼스 굿즈 쇼핑몰입니다. Keycloak 계정으로 로그인해 상품을 주문하면, <b>서비스 A 의 개인키로 서명한 전자영수증(JWT, ES256)</b>을 발급합니다.',
   highlights: [
     '상품 목록 / 주문 (로그인 필요 → 미로그인 시 자동으로 Keycloak 인증)',

@@ -99,6 +99,9 @@
       <h3>CSRF 공격 시뮬레이션 (state 위조)</h3>
       <p class="small">공격자가 만든 <code>/callback?code=…&amp;state=…</code> 링크를 클릭했을 때, 세션의 state 와 비교해 요청을 차단하는지 확인합니다.</p>
       <a class="btn btn-danger" id="btn-csrf" href="/csrf-demo">공격 시뮬레이션 열기</a>
+      <h3 style="margin-top:16px">🔒 HTTPS · 🍪 쿠키 보안</h3>
+      <p class="small">인증서 체인(Root → Intermediate → 서버), 쿠키 속성(Secure·HttpOnly·SameSite), 서명 쿠키 변조, 다른 사이트에서 보낸 POST 차단을 확인합니다.</p>
+      <a class="btn" id="btn-security" href="/security">HTTPS · 쿠키 확인</a>
     </div>
     <div>
       <h3>Back-Channel 로그아웃 수신 기록</h3>

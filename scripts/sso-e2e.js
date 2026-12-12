@@ -3,6 +3,7 @@
  * ---------------------------------------------------------------------------
  * 사전 준비: Keycloak(8080), 서비스 A(9000), B(9001), 리소스 서버(9002) 실행 중
  *   $ npm i -D playwright && npx playwright install chromium
+ *   (HTTPS: certs/ca/root-ca.crt 를 OS/브라우저 신뢰 목록에 등록하거나 IGNORE_HTTPS_ERRORS=1)
  *   $ npm run test:sso
  * 결과: docs/screenshots/*.png, docs/screenshots/results.json
  */
@@ -10,8 +11,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const A = process.env.SERVICE_A_URL || 'http://localhost:9000';
-const B = process.env.SERVICE_B_URL || 'http://localhost:9001';
+const A = process.env.SERVICE_A_URL || 'https://localhost:9000';
+const B = process.env.SERVICE_B_URL || 'https://localhost:9001';
+const ATTACKER = process.env.ATTACKER_URL || 'http://127.0.0.1:3000';
+const ROOT_CA = path.join(__dirname, '..', 'certs', 'ca', 'root-ca.crt');
 const KC = process.env.KEYCLOAK_URL || 'http://localhost:8080';
 const USER = process.env.TEST_USER || 'alice';
 const PASS = process.env.TEST_PASS || 'alice1234';
@@ -68,13 +71,21 @@ async function userSessions(username) {
   // 이전 실행에서 남은 SSO 세션 정리 (깨끗한 상태에서 시작)
   await kcAdmin('/logout-all', 'POST');
   const browser = await chromium.launch();
-  const newCtx = () => browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: SCALE, locale: 'ko-KR' });
+  const newCtx = () =>
+    browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      deviceScaleFactor: SCALE,
+      locale: 'ko-KR',
+      ignoreHTTPSErrors: process.env.IGNORE_HTTPS_ERRORS === '1',
+    });
   const urls = {};
 
   // ── 1. 서비스 A 로그인 ──────────────────────────────────────────────
   const ctx = await newCtx();
   const page = await ctx.newPage();
-  await page.goto(`${A}/`);
+  const first = await page.goto(`${A}/`);
+  const sec = first && (await first.securityDetails());
+  check('브라우저가 HTTPS 인증서 신뢰 (Root CA → Intermediate → localhost)', A.startsWith('https') ? Boolean(sec) : true, sec ? `${sec.protocol}, issuer=${sec.issuer}` : 'HTTP 모드');
   check('A 첫 화면: Access token NONE', (await text(page, '#access-token')) === 'NONE');
   urls.a_home = await shot(page, '01_A_home_none');
 
@@ -102,6 +113,12 @@ async function userSessions(username) {
   await shot(page, '04_A_logged_in_full', { fullPage: true });
   await page.locator('#flow-log').screenshot({ path: path.join(OUT, '05_A_flow_log.png') });
 
+  const sc = (await ctx.cookies(A)).find((c) => c.name.endsWith('serviceA.sid'));
+  check(
+    '세션 쿠키: __Host- 접두사 + Secure + HttpOnly + SameSite=Lax',
+    sc && sc.name.startsWith('__Host-') && sc.secure && sc.httpOnly && sc.sameSite === 'Lax',
+    sc ? `${sc.name} secure=${sc.secure} httpOnly=${sc.httpOnly} sameSite=${sc.sameSite}` : '쿠키 없음'
+  );
   await page.click('#btn-resource');
   check('A Get Protected Resource → 200', (await text(page, '#resource-status')).includes('200'));
   await shot(page, '06_A_protected_resource');
@@ -165,6 +182,55 @@ async function userSessions(username) {
   const resp = await Promise.all([page.waitForNavigation(), page.click('#btn-attack')]).then(([r]) => r);
   check('위조된 state 콜백 → 403 차단', resp && resp.status() === 403, `HTTP ${resp && resp.status()}`);
   await shot(page, '18_A_csrf_blocked');
+
+  // ── 4-2. HTTPS · 쿠키 보안 ──────────────────────────────────────────
+  const tlsResult = await new Promise((resolve) => {
+    const sock = require('node:tls').connect(
+      { host: 'localhost', port: Number(new URL(A).port), servername: 'localhost', ca: fs.readFileSync(ROOT_CA) },
+      () => {
+        const names = [];
+        for (let c = sock.getPeerCertificate(true), i = 0; c && c.subject && i < 4; c = c.issuerCertificate, i++) {
+          names.push(c.subject.CN);
+          if (c.issuerCertificate === c) break;
+        }
+        resolve({ authorized: sock.authorized, protocol: sock.getProtocol(), chain: names.join(' ← ') });
+        sock.end();
+      }
+    );
+    sock.on('error', (e) => resolve({ authorized: false, error: e.message }));
+  });
+  check('TLS: Root CA 만 신뢰해도 서버 인증서 체인 검증 성공', tlsResult.authorized, `${tlsResult.protocol} · ${tlsResult.chain || tlsResult.error}`);
+
+  await page.goto(`${A}/security`);
+  await shot(page, '18a_A_security_tls');
+  await page.click('#btn-read-cookie');
+  check('HttpOnly: document.cookie 로 세션 쿠키 읽기 불가', (await text(page, '#js-cookie')).includes('HttpOnly 로 보호됨'));
+  const tamperText = await text(page, '#cookie-tamper');
+  check('서명 쿠키: 원본만 유효, 변조 2건 거부', (tamperText.match(/거부/g) || []).length === 2 && tamperText.includes('유효'));
+  await page.locator('#cert-chain').screenshot({ path: path.join(OUT, '18b_A_cert_chain.png') });
+  await page.locator('#set-cookie').scrollIntoViewIfNeeded();
+  await shot(page, '18c_A_security_cookies');
+  await page.locator('#cookie-tamper').scrollIntoViewIfNeeded();
+  await shot(page, '18d_A_security_cookie_tamper');
+
+  await page.goto(`${A}/orders`);
+  const ordersBefore = await page.locator('.note').count();
+  await page.goto(`${ATTACKER}/`);
+  await shot(page, '18e_attacker_site');
+  const [r401] = await Promise.all([page.waitForNavigation(), page.click('#btn-attack-a')]);
+  const blockedText = await text(page, '#blocked-detail');
+  check(
+    '다른 사이트(127.0.0.1)에서 보낸 POST → 세션 쿠키 미전송 → 401',
+    r401 && r401.status() === 401 && blockedText.includes('127.0.0.1'),
+    `HTTP ${r401 && r401.status()}`
+  );
+  await shot(page, '18f_A_crosssite_post_blocked');
+  await page.goto(`${A}/orders`);
+  const ordersAfter = await page.locator('.note').count();
+  check('위조 주문이 생성되지 않음', ordersBefore === ordersAfter, `주문 수 ${ordersBefore} → ${ordersAfter}`);
+  await page.goto(`${A}/security`);
+  await page.locator('#blocked-events').scrollIntoViewIfNeeded();
+  await shot(page, '18g_A_security_blocked_log');
 
   // ── 5. Keycloak 관리 콘솔: 세션 확인 ────────────────────────────────
   const adminCtx = await newCtx();

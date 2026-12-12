@@ -5,7 +5,7 @@
     "path": "/realms/sso-assignment/",
     "httpOnly": true,
     "sameSite": "None",
-    "value": "c275e341-7197-40…"
+    "value": "10ab9fee-bc5b-49…"
   },
   {
     "name": "KEYCLOAK_SESSION",
@@ -32,19 +32,19 @@
     "value": "eyJhbGciOiJIUzUx…"
   },
   {
-    "name": "serviceA.sid",
+    "name": "__Host-serviceA.sid",
     "domain": "localhost",
     "path": "/",
     "httpOnly": true,
     "sameSite": "Lax",
-    "value": "s%3A2d48NS2LpYzs…"
+    "value": "s%3ApYBEeM6pQ6ON…"
   },
   {
-    "name": "serviceB.sid",
+    "name": "__Host-serviceB.sid",
     "domain": "localhost",
     "path": "/",
     "httpOnly": true,
     "sameSite": "Lax",
-    "value": "s%3As3rqkPlJRokc…"
+    "value": "s%3AaygdpQPSTArt…"
   }
 ]

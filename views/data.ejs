@@ -4,6 +4,7 @@
   <div class="req">
     <div><b><%= request.method %></b> <%= request.url %></div>
     <div>Authorization: <%= request.authorization ? short(request.authorization, 70) : '(없음 — Access token value: NONE)' %></div>
+    <% if (result.tls) { %><div>🔒 서버 간 연결: <%= result.tls.protocol %> · <%= result.tls.cipher %> · 리소스 서버 인증서 검증 <%= result.tls.authorized ? '✔ (Root CA 신뢰)' : '✘' %></div><% } %>
   </div>
   <div class="status <%= result.status === 200 ? 'status-ok' : 'status-fail' %>" id="resource-status">
     HTTP/1.1 <%= result.status || 'ERROR' %><% if (result.wwwAuthenticate) { %> · WWW-Authenticate: <%= result.wwwAuthenticate %><% } %>

@@ -14,6 +14,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const express = require('express');
 const { createRemoteJWKSet, jwtVerify } = require('jose');
+const tls = require('../lib/tls');
 
 try {
   process.loadEnvFile(path.join(__dirname, '.env'));
@@ -109,4 +110,6 @@ app.get('/', (req, res) =>
   })
 );
 
-app.listen(PORT, () => console.log(`[resource] Protected Resource → http://localhost:${PORT}  (issuer=${ISSUER})`));
+tls.listen(app, PORT, () =>
+  console.log(`[resource] Protected Resource → ${tls.scheme}://localhost:${PORT}  (issuer=${ISSUER})`)
+);

@@ -1,8 +1,13 @@
 {
-  "at": "2026-12-12T15:39:02.728Z",
-  "passed": 24,
-  "total": 24,
+  "at": "2026-12-12T15:58:55.858Z",
+  "passed": 31,
+  "total": 31,
   "results": [
+    {
+      "name": "브라우저가 HTTPS 인증서 신뢰 (Root CA → Intermediate → localhost)",
+      "pass": true,
+      "detail": "TLS 1.3, issuer=INU SSO Assignment Intermediate CA"
+    },
     {
       "name": "A 첫 화면: Access token NONE",
       "pass": true,
@@ -11,7 +16,7 @@
     {
       "name": "A → Keycloak 인가 요청에 state 포함",
       "pass": true,
-      "detail": "state=8qPAtcqMUOVED3P3hmtTsvCYm05J72XAKeT59hx_MZo"
+      "detail": "state=NpQyLJyLsDO9SXhbN2YN7iAL97jn-ZgpWlSKxjTceVw"
     },
     {
       "name": "PKCE code_challenge_method=S256",
@@ -29,6 +34,11 @@
       "detail": ""
     },
     {
+      "name": "세션 쿠키: __Host- 접두사 + Secure + HttpOnly + SameSite=Lax",
+      "pass": true,
+      "detail": "__Host-serviceA.sid secure=true httpOnly=true sameSite=Lax"
+    },
+    {
       "name": "A Get Protected Resource → 200",
       "pass": true,
       "detail": ""
@@ -41,7 +51,7 @@
     {
       "name": "B 로그인 시 Keycloak 로그인 화면이 나오지 않음 (SSO)",
       "pass": true,
-      "detail": "302 http://localhost:9001/authorize → 302 http://localhost:8080/realms/sso-assignment/protocol/openid-connect/auth → 302 http://localhost:9001/callback → 200 http://localhost:9001/"
+      "detail": "302 https://localhost:9001/authorize → 302 http://localhost:8080/realms/sso-assignment/protocol/openid-connect/auth → 302 https://localhost:9001/callback → 200 https://localhost:9001/"
     },
     {
       "name": "B 로그인 방식 = SSO",
@@ -51,7 +61,7 @@
     {
       "name": "A·B 가 같은 Keycloak 세션(sid) 공유",
       "pass": true,
-      "detail": "sid=c275e341-7197-4008-bcc2-c77b14a1e5fc"
+      "detail": "sid=10ab9fee-bc5b-4988-b36a-ccb668896706"
     },
     {
       "name": "B Get Protected Resource → 200",
@@ -84,9 +94,34 @@
       "detail": "HTTP 403"
     },
     {
+      "name": "TLS: Root CA 만 신뢰해도 서버 인증서 체인 검증 성공",
+      "pass": true,
+      "detail": "TLSv1.3 · localhost ← INU SSO Assignment Intermediate CA ← INU SSO Assignment Root CA"
+    },
+    {
+      "name": "HttpOnly: document.cookie 로 세션 쿠키 읽기 불가",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "서명 쿠키: 원본만 유효, 변조 2건 거부",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "다른 사이트(127.0.0.1)에서 보낸 POST → 세션 쿠키 미전송 → 401",
+      "pass": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "위조 주문이 생성되지 않음",
+      "pass": true,
+      "detail": "주문 수 2 → 2"
+    },
+    {
       "name": "Keycloak SSO 세션(sid) 1개에 service-a, service-b 모두 연결",
       "pass": true,
-      "detail": "clients=service-b, service-a"
+      "detail": "clients=service-a, service-b"
     },
     {
       "name": "A 로그아웃 후 Access token NONE",
@@ -111,7 +146,7 @@
     {
       "name": "Keycloak SSO 세션 삭제됨",
       "pass": true,
-      "detail": "sid=c275e341-7197-4008-bcc2-c77b14a1e5fc"
+      "detail": "sid=10ab9fee-bc5b-4988-b36a-ccb668896706"
     },
     {
       "name": "새 브라우저 세션 → 기존 로그인과 무관하게 로그인 요구",

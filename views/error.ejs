@@ -14,6 +14,14 @@ if (!pending || !safeEqual(pending.state, req.query.state)) {
   return res.status(403).render('error', …);   // CSRF 차단
 }</pre>
   <% } %>
+  <% if (details && details.blocked) { %>
+    <table class="kv" id="blocked-detail">
+      <tr><th>요청</th><td class="mono"><%= details.blocked.method %> <%= details.blocked.path %></td></tr>
+      <tr><th>Origin (보낸 사이트)</th><td class="mono"><%= details.blocked.origin %></td></tr>
+      <tr><th>함께 온 쿠키</th><td class="mono"><%= details.blocked.cookieNames.length ? details.blocked.cookieNames.join(', ') : '(없음)' %></td></tr>
+      <tr><th>판정</th><td><span class="tag tag-fail"><%= details.cookieName %> 없음 → 401 거부</span></td></tr>
+    </table>
+  <% } %>
   <p><a class="btn" href="/">← 홈으로</a></p>
 </section>
 <%- include('partials/foot') %>

@@ -6,6 +6,9 @@
   "scripts": {
     "start:a": "node service-a/server.js",
     "start:b": "node service-b/server.js",
+    "start:resource": "node resource-server/server.js",
+    "start:attacker": "node attacker/server.js",
+    "certs": "node scripts/gen-certs.js",
     "start": "node scripts/start-all.js",
     "test:sso": "node scripts/sso-e2e.js"
   },

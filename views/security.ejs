@@ -1,0 +1,126 @@
+<%- include('partials/head') %>
+
+<section class="card">
+  <h2>🔒 HTTPS (TLS) 연결</h2>
+  <% if (tlsInfo.encrypted) { %>
+    <table class="kv" id="tls-info">
+      <tr><th>접속 주소</th><td class="mono"><%= cfg.baseUrl %></td></tr>
+      <tr><th>TLS 버전</th><td><span class="tag tag-ok"><%= tlsInfo.protocol %></span></td></tr>
+      <tr><th>암호 스위트</th><td class="mono"><%= tlsInfo.cipher %></td></tr>
+      <tr><th>의미</th><td class="small">TLS 핸드셰이크로 서버 인증서를 검증하고, 키 교환(ECDHE)으로 만든 세션 키로 이후의 모든 요청·응답(쿠키, 토큰 포함)을 암호화합니다. (강의 세션관리 29p)</td></tr>
+    </table>
+  <% } else { %>
+    <div class="notice notice-fail">현재 HTTP(평문)로 접속 중입니다. <code>npm run certs</code> 후 서버를 다시 시작하면 HTTPS 로 동작합니다.</div>
+  <% } %>
+</section>
+
+<% if (chain) { %>
+<section class="card">
+  <h2>📜 X.509 인증서 체인 (PKI 계층 · 강의 26~28p)</h2>
+  <p class="small muted">브라우저/OS 에는 <b>Root CA</b> 하나만 신뢰 목록에 등록하고, 서버는 <b>서버 인증서 + Intermediate CA</b> 를 보냅니다. 브라우저는 각 인증서의 서명을 상위 CA 공개키로 검증하며 Root 까지 올라갑니다.</p>
+  <div class="chain" id="cert-chain">
+    <% chain.forEach(function (c, i) { %>
+      <div class="cert">
+        <div class="cert-role"><%= c.role %></div>
+        <table class="kv small">
+          <tr><th>Subject</th><td class="mono"><%= c.subject %></td></tr>
+          <tr><th>Issuer (서명한 CA)</th><td class="mono"><%= c.issuer %></td></tr>
+          <tr><th>공개키</th><td><%= c.key %></td></tr>
+          <tr><th>유효기간</th><td><%= c.validFrom %> ~ <%= c.validTo %></td></tr>
+          <% if (c.san) { %><tr><th>SAN</th><td class="mono"><%= c.san %></td></tr><% } %>
+          <tr><th>CA 여부</th><td><%= c.ca ? 'CA:TRUE' : 'CA:FALSE' %></td></tr>
+          <tr><th>서명 검증</th><td><% if (c.signatureOk) { %><span class="tag tag-ok">✔ <%= i === 0 ? '자기 공개키로 검증 (자체 서명)' : '상위 CA 공개키로 검증 성공' %></span><% } else { %><span class="tag tag-fail">✘ 실패</span><% } %></td></tr>
+          <tr><th>SHA-256 지문</th><td class="mono" style="font-size:11px"><%= c.fingerprint256 %></td></tr>
+        </table>
+      </div>
+      <% if (i < chain.length - 1) { %><div class="chain-arrow">▼ 서명</div><% } %>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<section class="card">
+  <h2>🍪 세션 쿠키 속성 (Set-Cookie)</h2>
+  <pre class="json" id="set-cookie">Set-Cookie: <%= cfg.cookieName %>=s%3A&lt;세션ID&gt;.&lt;HMAC 서명&gt;; Path=<%= cookieOptions.path %>; Max-Age=<%= cookieOptions.maxAge / 1000 %>; <%= cookieOptions.httpOnly ? 'HttpOnly; ' : '' %><%= cookieOptions.secure ? 'Secure; ' : '' %>SameSite=Lax</pre>
+  <table class="list small">
+    <tr><th style="width:170px">속성</th><th>적용</th><th>효과 (강의 세션관리 12~13p)</th></tr>
+    <tr><td><b>__Host- 접두사</b></td><td><%= cfg.cookieName.startsWith('__Host-') ? '✔' : '✘ (HTTP 모드)' %></td><td>Secure + Path=/ + Domain 없음을 브라우저가 강제 → 다른 (하위)도메인이 이 쿠키를 덮어쓰지 못함</td></tr>
+    <tr><td><b>Secure</b></td><td><%= cookieOptions.secure ? '✔' : '✘ (HTTP 모드)' %></td><td>HTTPS 연결에서만 전송 → 네트워크에서 평문으로 노출되지 않음</td></tr>
+    <tr><td><b>HttpOnly</b></td><td>✔</td><td>JavaScript(document.cookie)로 읽을 수 없음 → XSS 로 세션 탈취 방지</td></tr>
+    <tr><td><b>SameSite=Lax</b></td><td>✔</td><td>다른 사이트에서 보낸 POST·iframe·fetch 요청에는 쿠키를 붙이지 않음 → CSRF 방지 (링크 클릭 같은 GET 이동에는 전송)</td></tr>
+    <tr><td><b>HMAC 서명</b></td><td>✔</td><td>값 = <code>s:</code>세션ID<code>.</code>HMAC-SHA256(서버 비밀키, 세션ID) → 위조·변조된 쿠키는 무시 (무결성)</td></tr>
+    <tr><td><b>값 = 세션 ID 만</b></td><td>✔</td><td>Access/ID Token 은 서버 세션에 보관(쿠키에 넣지 않음) → 브라우저에 토큰이 노출되지 않음</td></tr>
+  </table>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>📨 서버가 받은 Cookie 헤더</h2>
+    <% if (!received.length) { %><p class="muted">받은 쿠키가 없습니다. (로그인하면 세션 쿠키가 생깁니다)</p><% } %>
+    <table class="kv small" id="received-cookies">
+      <% received.forEach(function (c) { %>
+        <tr><th class="mono" style="width:auto"><%= c.name %></th><td class="mono"><%= short(c.value, 34) %> <% if (c.mine) { %><span class="tag tag-info">이 서비스</span><% } else { %><span class="tag tag-sso">다른 서비스</span><% } %></td></tr>
+      <% }) %>
+    </table>
+    <p class="small muted">쿠키는 <b>포트를 구분하지 않아</b> 같은 localhost 의 다른 서비스 쿠키도 함께 옵니다. 그래서 서비스마다 쿠키 이름을 다르게 썼습니다.
+      Keycloak SSO 쿠키(KEYCLOAK_IDENTITY 등)는 <code>Path=/realms/sso-assignment/</code> 라서 여기로 오지 않습니다. 즉 SSO 는 <b>쿠키 공유가 아니라 Keycloak 리다이렉트</b>로 동작합니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>🧪 JavaScript 로 쿠키 읽기 (HttpOnly 확인)</h2>
+    <p class="small">XSS 공격 코드가 실행됐다고 가정하고 <code>document.cookie</code> 를 읽어 봅니다.</p>
+    <button class="btn" id="btn-read-cookie" type="button">document.cookie 읽기</button>
+    <pre class="json" id="js-cookie" style="min-height:44px">(버튼을 누르세요)</pre>
+    <script>
+      document.getElementById('btn-read-cookie').addEventListener('click', function () {
+        var v = document.cookie;
+        document.getElementById('js-cookie').textContent =
+          'document.cookie = "' + v + '"\n\n' +
+          (v.indexOf('<%= cfg.cookieName %>') === -1
+            ? '→ 세션 쿠키(<%= cfg.cookieName %>)가 보이지 않음: HttpOnly 로 보호됨 ✔'
+            : '→ 세션 쿠키가 노출됨 ✘');
+      });
+    </script>
+  </section>
+</div>
+
+<section class="card">
+  <h2>🔏 서명된 세션 쿠키 변조 실험</h2>
+  <% if (!signed) { %>
+    <p class="muted">아직 이 서비스의 세션 쿠키가 없습니다. 로그인 후 다시 열어 보세요.</p>
+  <% } else { %>
+    <table class="kv small">
+      <tr><th>쿠키 값</th><td class="mono"><%= short(signed.raw, 90) %></td></tr>
+      <tr><th>세션 ID</th><td class="mono"><%= signed.sid %></td></tr>
+      <tr><th>HMAC-SHA256 서명</th><td class="mono"><%= signed.sig %></td></tr>
+    </table>
+    <table class="list small" id="cookie-tamper" style="margin-top:10px">
+      <tr><th style="width:260px">실험</th><th>세션ID.서명</th><th style="width:150px">서버 검증</th></tr>
+      <% signed.tests.forEach(function (t) { %>
+        <tr><td><b><%= t.label %></b></td><td class="mono"><%= t.input %></td>
+          <td><% if (t.ok) { %><span class="tag tag-ok">✔ 유효</span><% } else { %><span class="tag tag-fail">✘ 거부 (무시됨)</span><% } %></td></tr>
+      <% }) %>
+    </table>
+    <p class="small muted">서버 비밀키를 모르면 올바른 서명을 만들 수 없으므로, 공격자가 다른 사람의 세션 ID 를 추측해 넣어도 받아들여지지 않습니다.</p>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>🌐 크로스사이트 요청 위조(CSRF) – SameSite 시연</h2>
+  <p class="small">공격자 사이트 <code><%= attackerUrl %></code> 는 <code><%= cfg.baseUrl %></code> 와 <b>다른 사이트</b>입니다. 그 페이지에서 이 서비스로 주문/작성 POST 를 보내도, 브라우저가 SameSite=Lax 세션 쿠키를 붙이지 않아 <b>401 로 거부</b>됩니다. (강의 세션관리 15~20p CSRF 실습)</p>
+  <a class="btn btn-danger" id="btn-attacker-site" href="<%= attackerUrl %>/" target="_blank" rel="noopener">공격자 사이트 열기 ↗</a>
+  <h3 style="margin-top:16px">세션 쿠키 없이 들어와 거부한 요청</h3>
+  <% if (!blockedEvents.length) { %><p class="small muted">아직 없음</p><% } else { %>
+    <table class="list small" id="blocked-events">
+      <tr><th>시각</th><th>요청</th><th>Origin</th><th>함께 온 쿠키</th></tr>
+      <% blockedEvents.forEach(function (e) { %>
+        <tr><td><%= new Date(e.at).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false }) %></td>
+          <td class="mono"><%= e.method %> <%= e.path %></td>
+          <td class="mono"><%= e.origin %></td>
+          <td class="mono"><%= e.cookieNames.length ? e.cookieNames.join(', ') : '(없음)' %> <span class="tag tag-fail"><%= cfg.cookieName %> 없음</span></td></tr>
+      <% }) %>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/foot') %>

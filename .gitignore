@@ -5,3 +5,4 @@ service-b/data/
 .DS_Store
 ~$*.pptx
 service-a/keys/
+certs/

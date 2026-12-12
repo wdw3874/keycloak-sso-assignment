@@ -1,12 +1,12 @@
 [
   {
     "status": 302,
-    "url": "http://localhost:9000/authorize",
-    "location": "http://localhost:8080/realms/sso-assignment/protocol/openid-connect/auth?response_type=code&client_id=service-a&redirect_uri=http%3A%2F%2Flocalhost%3A9000%2Fcallback&scope=openid+profile+email&state=8qPAtcqMUOVED3P3hmtTsvCYm05J72XAKeT59hx_MZo&nonce=62Z2NvnHNsPvmdStAvH2NiUiUwL_P46z_B1tpdm2Ptc&code_challenge=hIcyVLFTPPxvdL6vzrK-n1gIoV8rDfQtqKzMXSKA1tI&code_challenge_method=S256"
+    "url": "https://localhost:9000/authorize",
+    "location": "http://localhost:8080/realms/sso-assignment/protocol/openid-connect/auth?response_type=code&client_id=service-a&redirect_uri=https%3A%2F%2Flocalhost%3A9000%2Fcallback&scope=openid+profile+email&state=NpQyLJyLsDO9SXhbN2YN7iAL97jn-ZgpWlSKxjTceVw&nonce=ZKG6xprJdnRyYOyJyMskC2hHW8B9ibEDe7OY7235JQI&code_challenge=KAyQL8A_ONDp-4XHw61d-GILAOHl1rhq6WtHAOxVr2s&code_challenge_method=S256"
   },
   {
     "status": 200,
-    "url": "http://localhost:8080/realms/sso-assignment/protocol/openid-connect/auth?response_type=code&client_id=service-a&redirect_uri=http%3A%2F%2Flocalhost%3A9000%2Fcallback&scope=openid+profile+email&state=8qPAtcqMUOVED3P3hmtTsvCYm05J72XAKeT59hx_MZo&nonce=62Z2NvnHNsPvmdStAvH2NiUiUwL_P46z_B1tpdm2Ptc&code_challenge=hIcyVLFTPPxvdL6vzrK-n1gIoV8rDfQtqKzMXSKA1tI&code_challenge_method=S256",
+    "url": "http://localhost:8080/realms/sso-assignment/protocol/openid-connect/auth?response_type=code&client_id=service-a&redirect_uri=https%3A%2F%2Flocalhost%3A9000%2Fcallback&scope=openid+profile+email&state=NpQyLJyLsDO9SXhbN2YN7iAL97jn-ZgpWlSKxjTceVw&nonce=ZKG6xprJdnRyYOyJyMskC2hHW8B9ibEDe7OY7235JQI&code_challenge=KAyQL8A_ONDp-4XHw61d-GILAOHl1rhq6WtHAOxVr2s&code_challenge_method=S256",
     "location": null
   }
 ]

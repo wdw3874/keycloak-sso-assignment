@@ -16,6 +16,7 @@
   <nav class="nav">
     <a href="/">홈</a>
     <a href="<%= cfg.feature.href %>"><%= cfg.feature.label %></a>
+    <a href="/security">🔒 HTTPS·쿠키</a>
     <a class="nav-other" href="<%= cfg.other.url %><%= cfg.other.featureHref %>">↗ <%= cfg.other.short %>(<%= cfg.other.name %>)로 이동</a>
     <% if (user) { %>
       <span class="chip">👤 <%= user.name %></span>

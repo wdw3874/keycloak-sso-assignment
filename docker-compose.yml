@@ -1,4 +1,5 @@
 # Keycloak (Authorization Server / IdP) 실행
+#   $ npm run certs               → 먼저 실습용 인증서(certs/) 생성
 #   $ docker compose up -d        → http://localhost:8080  (관리자 admin / admin)
 #   $ docker compose down -v      → 종료 + 데이터 삭제
 # keycloak/realm/*.json 이 시작 시 자동으로 import 되어
@@ -12,12 +13,16 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HTTP_PORT: 8080
       KC_HOSTNAME: localhost
+      # 서비스 A/B 가 HTTPS(자체 Root CA)로 동작하므로, Keycloak 이 Back-Channel 로그아웃을
+      # https://host.docker.internal:900x 로 보낼 때 우리 Root CA 를 신뢰하도록 등록
+      KC_TRUSTSTORE_PATHS: /opt/keycloak/conf/truststores
     command:
       - start-dev
       - --import-realm
     volumes:
       - ./keycloak/realm:/opt/keycloak/data/import:ro
-    # Back-Channel Logout: 컨테이너 안의 Keycloak이 호스트 PC의 서비스(9000/9001)로
+      - ./certs/ca:/opt/keycloak/conf/truststores:ro
+    # Back-Channel Logout: 컨테이너 안의 Keycloak이 호스트 PC의 서비스(https 9000/9001)로
     # 로그아웃 알림(POST)을 보내기 위해 host.docker.internal 을 호스트로 연결
     extra_hosts:
       - "host.docker.internal:host-gateway"
