@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-12T15:58:55.858Z",
+  "at": "2026-12-12T16:05:28.432Z",
   "passed": 31,
   "total": 31,
   "results": [
@@ -16,7 +16,7 @@
     {
       "name": "A → Keycloak 인가 요청에 state 포함",
       "pass": true,
-      "detail": "state=NpQyLJyLsDO9SXhbN2YN7iAL97jn-ZgpWlSKxjTceVw"
+      "detail": "state=9Grn67Xam4Yu5WUOTjNgRC7hTfmxIe1V1pVlFSftjKk"
     },
     {
       "name": "PKCE code_challenge_method=S256",
@@ -61,7 +61,7 @@
     {
       "name": "A·B 가 같은 Keycloak 세션(sid) 공유",
       "pass": true,
-      "detail": "sid=10ab9fee-bc5b-4988-b36a-ccb668896706"
+      "detail": "sid=2085036b-db49-4f6f-8613-36b1b7440ea0"
     },
     {
       "name": "B Get Protected Resource → 200",
@@ -116,7 +116,7 @@
     {
       "name": "위조 주문이 생성되지 않음",
       "pass": true,
-      "detail": "주문 수 2 → 2"
+      "detail": "주문 수 1 → 1"
     },
     {
       "name": "Keycloak SSO 세션(sid) 1개에 service-a, service-b 모두 연결",
@@ -146,7 +146,7 @@
     {
       "name": "Keycloak SSO 세션 삭제됨",
       "pass": true,
-      "detail": "sid=10ab9fee-bc5b-4988-b36a-ccb668896706"
+      "detail": "sid=2085036b-db49-4f6f-8613-36b1b7440ea0"
     },
     {
       "name": "새 브라우저 세션 → 기존 로그인과 무관하게 로그인 요구",

@@ -1,12 +1,12 @@
 [
   {
     "status": 302,
-    "url": "http://localhost:8080/realms/sso-assignment/login-actions/authenticate?session_code=so1dbr0CDU0SsbcjzwMtwUi65q3vIFlYzHgAVpKpmRc&execution=2a1a75d7-ff15-400c-87ee-30cb3f0c3093&client_id=service-a&tab_id=jH0hzDBlXtI&client_data=eyJydSI6Imh0dHBzOi8vbG9jYWxob3N0OjkwMDAvY2FsbGJhY2siLCJydCI6ImNvZGUiLCJzdCI6Ik5wUXlMSnlMc0RPOVNYaGJOMllON2lBTDk3am4tWmdwV2xTS3hqVGNlVncifQ",
-    "location": "https://localhost:9000/callback?state=NpQyLJyLsDO9SXhbN2YN7iAL97jn-ZgpWlSKxjTceVw&session_state=10ab9fee-bc5b-4988-b36a-ccb668896706&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fsso-assignment&code=358943d1-dbb2-464d-a5f5-9d9fa019d386.10ab9fee-bc5b-4988-b36a-ccb668896706.f89fe573-f12f-4433-b705-2bb5af02bb29"
+    "url": "http://localhost:8080/realms/sso-assignment/login-actions/authenticate?session_code=kLNbOEGZytqOOF04HGoDGP_2OKLZ8VClAOefeFaAoR4&execution=2a1a75d7-ff15-400c-87ee-30cb3f0c3093&client_id=service-a&tab_id=AumoxPvmL5g&client_data=eyJydSI6Imh0dHBzOi8vbG9jYWxob3N0OjkwMDAvY2FsbGJhY2siLCJydCI6ImNvZGUiLCJzdCI6IjlHcm42N1hhbTRZdTVXVU9Uak5nUkM3aFRmbXhJZTFWMXBWbEZTZnRqS2sifQ",
+    "location": "https://localhost:9000/callback?state=9Grn67Xam4Yu5WUOTjNgRC7hTfmxIe1V1pVlFSftjKk&session_state=2085036b-db49-4f6f-8613-36b1b7440ea0&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fsso-assignment&code=54e1f342-add7-4a83-aa6e-78454dabf926.2085036b-db49-4f6f-8613-36b1b7440ea0.f89fe573-f12f-4433-b705-2bb5af02bb29"
   },
   {
     "status": 302,
-    "url": "https://localhost:9000/callback?state=NpQyLJyLsDO9SXhbN2YN7iAL97jn-ZgpWlSKxjTceVw&session_state=10ab9fee-bc5b-4988-b36a-ccb668896706&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fsso-assignment&code=358943d1-dbb2-464d-a5f5-9d9fa019d386.10ab9fee-bc5b-4988-b36a-ccb668896706.f89fe573-f12f-4433-b705-2bb5af02bb29",
+    "url": "https://localhost:9000/callback?state=9Grn67Xam4Yu5WUOTjNgRC7hTfmxIe1V1pVlFSftjKk&session_state=2085036b-db49-4f6f-8613-36b1b7440ea0&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fsso-assignment&code=54e1f342-add7-4a83-aa6e-78454dabf926.2085036b-db49-4f6f-8613-36b1b7440ea0.f89fe573-f12f-4433-b705-2bb5af02bb29",
     "location": "/"
   },
   {

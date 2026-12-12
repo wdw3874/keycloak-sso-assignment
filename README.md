@@ -297,7 +297,8 @@ Root CA 를 등록하지 않았다면 `IGNORE_HTTPS_ERRORS=1` 을 붙여 실행�
 ├── scripts/start-all.js             서버 동시 실행 (npm start)
 ├── scripts/sso-e2e.js               자동 테스트 + 스크린샷
 ├── certs/                           (생성됨, git 제외) Root/Intermediate/서버 인증서와 개인키
-└── docs/screenshots/                실행 화면 캡처
+├── docs/screenshots/                실행 화면 캡처
+└── docs/keycloak-sso-presentation.pptx  발표 자료 (16장, 슬라이드마다 발표자 노트 포함)
 ```
 
 ## 10. 문제 해결
