@@ -1,0 +1,22 @@
+{
+  "name": "keycloak-sso-assignment",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Keycloak(OIDC) 기반 SSO 실습: 서비스 A(INU Mall) + 서비스 B(INU Secure Notes)",
+  "scripts": {
+    "start:a": "node service-a/server.js",
+    "start:b": "node service-b/server.js",
+    "start": "node scripts/start-all.js",
+    "test:sso": "node scripts/sso-e2e.js"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "jose": "^5.9.6"
+  }
+}
