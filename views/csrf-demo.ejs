@@ -1,0 +1,23 @@
+<%- include('partials/head', { pageTitle: 'CSRF 시뮬레이션' }) %>
+<section class="card">
+  <h2>CSRF 공격 시뮬레이션 – OAuth state 파라미터</h2>
+  <p>
+    공격자는 <b>자기 계정</b>으로 Keycloak 에 로그인해 받은 Authorization Code 를 피해자에게 링크로 보냅니다(Login CSRF / Code Injection).
+    클라이언트가 state 를 검사하지 않으면 피해자 브라우저가 <b>공격자 계정으로 로그인</b>되어, 피해자가 입력한 정보가 공격자 계정에 저장될 수 있습니다.
+  </p>
+  <ol class="small">
+    <li>정상 흐름: <code>/authorize</code> 에서 만든 state 를 세션에 저장 → Keycloak → <code>/callback?code&amp;state</code> 에서 같은 값인지 비교</li>
+    <li>공격 흐름: 피해자는 로그인을 시작한 적이 없으므로 세션에 state 가 없거나 값이 다름 → <b>403 차단</b></li>
+  </ol>
+</section>
+
+<section class="card">
+  <div class="attacker">
+    <div class="small muted">⚠️ 아래는 공격자 사이트를 흉내 낸 영역입니다</div>
+    <div class="big">🎁 축하합니다! 쿠폰 이벤트 당첨</div>
+    <p>아래 버튼을 눌러 쿠폰을 받으세요</p>
+    <a class="btn btn-danger" id="btn-attack" href="<%= attackUrl %>">쿠폰 받기 (공격 링크)</a>
+    <p class="small mono break" style="margin-top:12px">실제 이동 주소: <%= attackUrl %></p>
+  </div>
+</section>
+<%- include('partials/foot') %>

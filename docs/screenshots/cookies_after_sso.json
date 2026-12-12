@@ -1,0 +1,50 @@
+[
+  {
+    "name": "AUTH_SESSION_ID",
+    "domain": "localhost",
+    "path": "/realms/sso-assignment/",
+    "httpOnly": true,
+    "sameSite": "None",
+    "value": "c275e341-7197-40…"
+  },
+  {
+    "name": "KEYCLOAK_SESSION",
+    "domain": "localhost",
+    "path": "/realms/sso-assignment/",
+    "httpOnly": false,
+    "sameSite": "None",
+    "value": "\"sso-assignment/…"
+  },
+  {
+    "name": "KC_RESTART",
+    "domain": "localhost",
+    "path": "/realms/sso-assignment/",
+    "httpOnly": true,
+    "sameSite": "None",
+    "value": "eyJhbGciOiJkaXIi…"
+  },
+  {
+    "name": "KEYCLOAK_IDENTITY",
+    "domain": "localhost",
+    "path": "/realms/sso-assignment/",
+    "httpOnly": true,
+    "sameSite": "None",
+    "value": "eyJhbGciOiJIUzUx…"
+  },
+  {
+    "name": "serviceA.sid",
+    "domain": "localhost",
+    "path": "/",
+    "httpOnly": true,
+    "sameSite": "Lax",
+    "value": "s%3A2d48NS2LpYzs…"
+  },
+  {
+    "name": "serviceB.sid",
+    "domain": "localhost",
+    "path": "/",
+    "httpOnly": true,
+    "sameSite": "Lax",
+    "value": "s%3As3rqkPlJRokc…"
+  }
+]

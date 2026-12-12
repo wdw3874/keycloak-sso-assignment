@@ -1,0 +1,25 @@
+# Keycloak (Authorization Server / IdP) 실행
+#   $ docker compose up -d        → http://localhost:8080  (관리자 admin / admin)
+#   $ docker compose down -v      → 종료 + 데이터 삭제
+# keycloak/realm/*.json 이 시작 시 자동으로 import 되어
+# realm(sso-assignment), 클라이언트(service-a, service-b), 테스트 사용자가 바로 준비된다.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8080
+      KC_HOSTNAME: localhost
+    command:
+      - start-dev
+      - --import-realm
+    volumes:
+      - ./keycloak/realm:/opt/keycloak/data/import:ro
+    # Back-Channel Logout: 컨테이너 안의 Keycloak이 호스트 PC의 서비스(9000/9001)로
+    # 로그아웃 알림(POST)을 보내기 위해 host.docker.internal 을 호스트로 연결
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8080"

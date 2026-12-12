@@ -4,3 +4,4 @@ service-b/data/
 *.log
 .DS_Store
 ~$*.pptx
+service-a/keys/

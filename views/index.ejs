@@ -1,0 +1,119 @@
+<%- include('partials/head') %>
+
+<section class="card hero">
+  <div class="token-row">
+    <span class="token-label">Access token value:</span>
+    <% if (tokens) { %>
+      <code class="token-badge on" id="access-token"><%= short(tokens.access_token, 40) %></code>
+    <% } else { %>
+      <span class="token-badge off" id="access-token">NONE</span>
+    <% } %>
+  </div>
+  <div class="btn-row">
+    <a class="btn" id="btn-authorize" href="/authorize">🔑 Keycloak 로그인 (Authority Delegation)</a>
+    <a class="btn" id="btn-resource" href="/fetch_resource">Get Protected Resource</a>
+    <a class="btn btn-light" id="btn-userinfo" href="/fetch_userinfo">UserInfo 요청</a>
+    <a class="btn btn-primary" id="btn-feature" href="<%= cfg.feature.href %>"><%= cfg.feature.label %></a>
+  </div>
+  <p class="hint">
+    🔑 클릭 시 ❷ <code>GET <%= cfg.baseUrl %>/authorize</code> → Keycloak 로그인 ·
+    Get Protected Resource 클릭 시 ❻ <code>GET <%= cfg.baseUrl %>/fetch_resource</code> → <code>POST <%= cfg.resourceServer %>/resource</code> (Bearer)
+  </p>
+</section>
+
+<div class="grid-2">
+  <section class="card" id="sso-status">
+    <h2>로그인 사용자 · SSO 상태</h2>
+    <% if (user) { %>
+      <table class="kv">
+        <tr><th>이름</th><td><b><%= user.name %></b> (<%= user.username %>)</td></tr>
+        <tr><th>이메일</th><td><%= user.email || '-' %></td></tr>
+        <tr><th>사용자 ID (sub)</th><td class="mono small"><%= user.sub %></td></tr>
+        <tr><th>Keycloak SSO 세션 (sid)</th><td><span class="hl mono" id="kc-sid"><%= kc.sid %></span></td></tr>
+        <tr><th>최초 인증 시각 (auth_time)</th><td><%= fmtTime(kc.auth_time) %></td></tr>
+        <tr><th>이 토큰 발급 시각 (iat)</th><td><%= fmtTime(kc.iat) %></td></tr>
+        <tr><th>로그인 방식</th><td id="login-method">
+          <% if (kc.ssoReused) { %>
+            <span class="tag tag-sso">★ SSO – ID/PW 입력 없이 로그인</span>
+          <% } else { %>
+            <span class="tag tag-info">Keycloak 로그인 화면에서 ID/PW 입력</span>
+          <% } %>
+        </td></tr>
+        <tr><th>Access Token 만료</th><td><%= fmtTime(tokens.expires_at) %></td></tr>
+      </table>
+      <p class="small muted">두 서비스의 <b>sid 가 같으면</b> 같은 Keycloak SSO 세션을 공유하고 있다는 뜻입니다.</p>
+    <% } else { %>
+      <p class="muted">아직 로그인하지 않았습니다. <b>🔑 Keycloak 로그인</b> 버튼을 눌러 인증을 시작하세요.</p>
+      <p class="small muted">이미 <%= cfg.other.short %>에서 로그인했다면 Keycloak 로그인 화면 없이 바로 돌아옵니다 (SSO).</p>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <h2><%= cfg.icon %> <%= cfg.short %> – <%= cfg.name %></h2>
+    <p><%- cfg.description %></p>
+    <ul>
+      <% cfg.highlights.forEach(function (h) { %><li><%- h %></li><% }) %>
+    </ul>
+  </section>
+</div>
+
+<section class="card" id="flow-log">
+  <h2>인증 흐름 기록 (Flow Log)</h2>
+  <p class="legend">
+    <span class="ch ch-browser">브라우저 경유 (Front-channel, 302 Redirect)</span>
+    <span class="ch ch-server">서버 ↔ 서버 (Back-channel, 브라우저에 노출 X)</span>
+    <span class="ch ch-check">서비스 내부 검증</span>
+  </p>
+  <% if (!flow.length) { %>
+    <p class="muted">🔑 버튼을 누르면 ❶~❻ 단계의 실제 요청/응답 값이 여기에 기록됩니다.</p>
+  <% } %>
+  <ol class="flow">
+    <% flow.forEach(function (s) { %>
+      <li class="step ch-<%= s.channel %> <%= s.ok === true ? 'ok' : (s.ok === false ? 'fail' : '') %>">
+        <div class="step-head">
+          <span class="step-no"><%= s.no %></span>
+          <span class="step-title"><%= s.title %></span>
+          <span class="step-dir"><%= s.dir %></span>
+        </div>
+        <% if (s.http) { %><div class="step-http"><%= s.http %></div><% } %>
+        <% if (s.lines && s.lines.length) { %><pre class="step-lines"><%= s.lines.join('\n') %></pre><% } %>
+      </li>
+    <% }) %>
+  </ol>
+</section>
+
+<% if (tokens) { %>
+<section class="card" id="tokens">
+  <h2>토큰 디코딩 (jwt.io 처럼 Header · Payload · Signature)</h2>
+  <div class="grid-2">
+    <div><%- include('partials/jwt', { label: 'ID Token (OIDC · 사용자 신원)', jwt: idToken }) %></div>
+    <div><%- include('partials/jwt', { label: 'Access Token (OAuth 2.0 · 권한)', jwt: accessToken }) %></div>
+  </div>
+</section>
+<% } %>
+
+<section class="card">
+  <h2>🛡️ 보안 실험</h2>
+  <div class="grid-2">
+    <div>
+      <h3>CSRF 공격 시뮬레이션 (state 위조)</h3>
+      <p class="small">공격자가 만든 <code>/callback?code=…&amp;state=…</code> 링크를 클릭했을 때, 세션의 state 와 비교해 요청을 차단하는지 확인합니다.</p>
+      <a class="btn btn-danger" id="btn-csrf" href="/csrf-demo">공격 시뮬레이션 열기</a>
+    </div>
+    <div>
+      <h3>Back-Channel 로그아웃 수신 기록</h3>
+      <% if (!backchannelEvents.length) { %>
+        <p class="small muted">아직 없음 — <%= cfg.other.short %>에서 로그아웃하면 Keycloak 이 이 서비스로 logout_token 을 보내 세션을 함께 삭제합니다.</p>
+      <% } else { %>
+        <table class="kv small" id="bc-events">
+          <% backchannelEvents.forEach(function (e) { %>
+            <tr><th><%= new Date(e.at).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false }) %></th>
+              <td><% if (e.ok) { %><span class="tag tag-ok">logout_token 서명 검증 ✔</span> sid=<span class="mono"><%= short(e.sid, 18) %></span> → 세션 <b><%= e.destroyed %></b>개 삭제<% } else { %><span class="tag tag-fail">거부</span> <%= e.error %><% } %></td></tr>
+          <% }) %>
+        </table>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

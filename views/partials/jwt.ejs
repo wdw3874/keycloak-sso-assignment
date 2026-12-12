@@ -1,0 +1,10 @@
+<%# 사용법: include('partials/jwt', { label, jwt }) %>
+<% if (jwt) { %>
+  <h3><%= label %></h3>
+  <div class="small muted">Header (알고리즘·키 ID)</div>
+  <pre class="jwt jwt-h"><%= JSON.stringify(jwt.header, null, 2) %></pre>
+  <div class="small muted">Payload (클레임)</div>
+  <pre class="jwt jwt-p"><%= JSON.stringify(jwt.payload, null, 2) %></pre>
+  <div class="small muted">Signature (Keycloak 개인키로 서명 → 공개키로 검증)</div>
+  <pre class="jwt jwt-s"><%= jwt.signaturePreview %></pre>
+<% } %>

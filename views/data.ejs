@@ -1,0 +1,14 @@
+<%- include('partials/head', { pageTitle: 'data' }) %>
+<section class="card">
+  <h2 style="font-size:28px;font-weight:500"><%= heading %></h2>
+  <div class="req">
+    <div><b><%= request.method %></b> <%= request.url %></div>
+    <div>Authorization: <%= request.authorization ? short(request.authorization, 70) : '(없음 — Access token value: NONE)' %></div>
+  </div>
+  <div class="status <%= result.status === 200 ? 'status-ok' : 'status-fail' %>" id="resource-status">
+    HTTP/1.1 <%= result.status || 'ERROR' %><% if (result.wwwAuthenticate) { %> · WWW-Authenticate: <%= result.wwwAuthenticate %><% } %>
+  </div>
+  <pre class="json" id="resource-json"><%= JSON.stringify(result.body, null, 4) %></pre>
+  <a class="btn" href="/">← index.html 로 돌아가기</a>
+</section>
+<%- include('partials/foot') %>

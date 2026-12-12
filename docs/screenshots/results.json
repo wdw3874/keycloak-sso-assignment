@@ -1,0 +1,127 @@
+{
+  "at": "2026-12-12T15:39:02.728Z",
+  "passed": 24,
+  "total": 24,
+  "results": [
+    {
+      "name": "A 첫 화면: Access token NONE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A → Keycloak 인가 요청에 state 포함",
+      "pass": true,
+      "detail": "state=8qPAtcqMUOVED3P3hmtTsvCYm05J72XAKeT59hx_MZo"
+    },
+    {
+      "name": "PKCE code_challenge_method=S256",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A 로그인 성공: Access token 표시",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A 로그인 방식 = ID/PW 입력",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A Get Protected Resource → 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B 첫 화면: Access token NONE (B 자체 세션 없음)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B 로그인 시 Keycloak 로그인 화면이 나오지 않음 (SSO)",
+      "pass": true,
+      "detail": "302 http://localhost:9001/authorize → 302 http://localhost:8080/realms/sso-assignment/protocol/openid-connect/auth → 302 http://localhost:9001/callback → 200 http://localhost:9001/"
+    },
+    {
+      "name": "B 로그인 방식 = SSO",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "A·B 가 같은 Keycloak 세션(sid) 공유",
+      "pass": true,
+      "detail": "sid=c275e341-7197-4008-bcc2-c77b14a1e5fc"
+    },
+    {
+      "name": "B Get Protected Resource → 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B 저장소에 평문 없음 (암호문만 저장)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "AES-GCM: 정상 복호화 성공 / 변조·다른 키 복호화 실패",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ES256 영수증: 원본 서명 검증 성공",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ES256 영수증: 금액 변조 시 검증 실패",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "위조된 state 콜백 → 403 차단",
+      "pass": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "Keycloak SSO 세션(sid) 1개에 service-a, service-b 모두 연결",
+      "pass": true,
+      "detail": "clients=service-b, service-a"
+    },
+    {
+      "name": "A 로그아웃 후 Access token NONE",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B 도 로그아웃됨 (Back-Channel Logout)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "B 가 logout_token 수신/검증",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "로그아웃 후 B 보호 페이지 접근 → Keycloak 로그인 요구",
+      "pass": true,
+      "detail": "http://localhost:8080/realms/sso-assignment/protocol/openid-connect/auth"
+    },
+    {
+      "name": "Keycloak SSO 세션 삭제됨",
+      "pass": true,
+      "detail": "sid=c275e341-7197-4008-bcc2-c77b14a1e5fc"
+    },
+    {
+      "name": "새 브라우저 세션 → 기존 로그인과 무관하게 로그인 요구",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "토큰 없이 리소스 요청 → 401",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

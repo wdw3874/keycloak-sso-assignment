@@ -1,0 +1,17 @@
+[
+  {
+    "status": 302,
+    "url": "http://localhost:8080/realms/sso-assignment/login-actions/authenticate?session_code=5wc5cKG38tJu3y3YlDMjxnGBky8zGD60HrLZqWXrPGw&execution=87caeccb-94f8-4f49-a1b4-21ac7970407c&client_id=service-a&tab_id=9XjnrVYSE2g&client_data=eyJydSI6Imh0dHA6Ly9sb2NhbGhvc3Q6OTAwMC9jYWxsYmFjayIsInJ0IjoiY29kZSIsInN0IjoiOHFQQXRjcU1VT1ZFRDNQM2htdFRzdkNZbTA1SjcyWEFLZVQ1OWh4X01abyJ9",
+    "location": "http://localhost:9000/callback?state=8qPAtcqMUOVED3P3hmtTsvCYm05J72XAKeT59hx_MZo&session_state=c275e341-7197-4008-bcc2-c77b14a1e5fc&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fsso-assignment&code=43c83fd2-ec55-422d-95f5-25a3c539e426.c275e341-7197-4008-bcc2-c77b14a1e5fc.8f65f119-1ef9-4972-adef-c028d753948e"
+  },
+  {
+    "status": 302,
+    "url": "http://localhost:9000/callback?state=8qPAtcqMUOVED3P3hmtTsvCYm05J72XAKeT59hx_MZo&session_state=c275e341-7197-4008-bcc2-c77b14a1e5fc&iss=http%3A%2F%2Flocalhost%3A8080%2Frealms%2Fsso-assignment&code=43c83fd2-ec55-422d-95f5-25a3c539e426.c275e341-7197-4008-bcc2-c77b14a1e5fc.8f65f119-1ef9-4972-adef-c028d753948e",
+    "location": "/"
+  },
+  {
+    "status": 200,
+    "url": "http://localhost:9000/",
+    "location": null
+  }
+]

@@ -1,0 +1,19 @@
+<%- include('partials/head', { pageTitle: 'error' }) %>
+<section class="card">
+  <div class="result-big result-fail" id="error-title"><%= title %></div>
+  <p><%= message %></p>
+  <% if (details && details.stateCheck) { %>
+    <table class="kv" id="state-check">
+      <tr><th>세션에 저장된 state</th><td class="mono"><%= details.stateCheck.expected || '(없음 – 이 브라우저는 로그인 요청을 시작하지 않았음)' %></td></tr>
+      <tr><th>콜백으로 받은 state</th><td class="mono"><%= details.stateCheck.received || '(없음)' %></td></tr>
+      <tr><th>함께 온 code</th><td class="mono"><%= details.code || '(없음)' %></td></tr>
+      <tr><th>판정</th><td><span class="tag tag-fail">불일치 → 토큰 교환 안 함 (HTTP 403)</span></td></tr>
+    </table>
+    <pre class="json">// lib/client-app.js  (강의 OAuth 36p 와 같은 검증)
+if (!pending || !safeEqual(pending.state, req.query.state)) {
+  return res.status(403).render('error', …);   // CSRF 차단
+}</pre>
+  <% } %>
+  <p><a class="btn" href="/">← 홈으로</a></p>
+</section>
+<%- include('partials/foot') %>

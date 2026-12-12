@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<section class="card">
+  <h2>🧪 AES-256-GCM 암호 실험</h2>
+  <p class="small muted">메모 ID <span class="mono"><%= result.rec.id %></span> · 내 키 지문 SHA-256(key) = <span class="mono"><%= result.keyFingerprint %>…</span></p>
+  <table class="list" id="crypto-tests">
+    <tr><th style="width:280px">실험</th><th>입력</th><th style="width:110px">결과</th><th>출력</th></tr>
+    <% result.tests.forEach(function (t) { %>
+      <tr>
+        <td><b><%= t.label %></b></td>
+        <td class="mono small break"><%= t.detail %></td>
+        <td><% if (t.ok) { %><span class="tag tag-ok">복호화 성공</span><% } else { %><span class="tag tag-fail">복호화 실패</span><% } %></td>
+        <td class="mono small break"><%= t.output %></td>
+      </tr>
+    <% }) %>
+  </table>
+  <p class="small">②, ③ 이 실패하는 이유: GCM 은 복호화 전에 <b>인증 태그(16바이트)</b>를 다시 계산해 비교합니다. 암호문·키·AAD 중 하나라도 다르면 태그가 맞지 않아 <code>Unsupported state or unable to authenticate data</code> 오류로 거부됩니다.</p>
+  <p><a class="btn" href="/notes">← 메모 목록</a></p>
+</section>
+<%- include('partials/foot') %>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' · ' : '' %><%= cfg.name %> (<%= cfg.short %>)</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="theme-<%= cfg.theme %>">
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-label">OAuth Client:</span>
+    <span class="badge-brand"><%= cfg.icon %> <%= cfg.name %></span>
+    <span class="muted small"><%= cfg.short %> · <%= cfg.baseUrl.replace(/^https?:\/\//, '') %> · client_id=<%= cfg.clientId %></span>
+  </div>
+  <nav class="nav">
+    <a href="/">홈</a>
+    <a href="<%= cfg.feature.href %>"><%= cfg.feature.label %></a>
+    <a class="nav-other" href="<%= cfg.other.url %><%= cfg.other.featureHref %>">↗ <%= cfg.other.short %>(<%= cfg.other.name %>)로 이동</a>
+    <% if (user) { %>
+      <span class="chip">👤 <%= user.name %></span>
+      <a class="btn btn-sm btn-ghost" href="/logout">로그아웃</a>
+    <% } else { %>
+      <span class="chip chip-off">로그인 안 됨</span>
+    <% } %>
+  </nav>
+</header>
+<main class="container">
+<% if (notice) { %><div class="notice notice-<%= notice.kind %>"><%= notice.text %></div><% } %>

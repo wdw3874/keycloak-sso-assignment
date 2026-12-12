@@ -1,0 +1,47 @@
+<%- include('partials/head') %>
+<div class="grid-2">
+  <section class="card">
+    <h2>✍️ 새 메모 <span class="small muted">— <%= user.name %> 님</span></h2>
+    <form method="post" action="/notes">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <p><input type="text" name="title" placeholder="제목" maxlength="100" required></p>
+      <p><textarea name="body" rows="5" placeholder="내용 (AES-256-GCM 으로 암호화되어 저장됩니다)"></textarea></p>
+      <button class="btn btn-primary" type="submit">🔐 암호화하여 저장</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>🔑 암호화 방식</h2>
+    <table class="kv small">
+      <tr><th>알고리즘</th><td>AES-256-GCM (인증 암호화, AEAD)</td></tr>
+      <tr><th>사용자별 키</th><td>HKDF-SHA256(masterKey, salt, info = "note-key:" + sub)</td></tr>
+      <tr><th>IV (nonce)</th><td>메모마다 crypto.randomBytes(12)</td></tr>
+      <tr><th>AAD</th><td>"sub|noteId" – 다른 사용자/메모로 옮기면 검증 실패</td></tr>
+      <tr><th>저장 위치</th><td class="mono"><%= dbFile %> (암호문만 저장)</td></tr>
+    </table>
+  </section>
+</div>
+
+<section class="card">
+  <h2>📒 내 메모 (<%= notes.length %>)</h2>
+  <% if (!notes.length) { %><p class="muted">아직 메모가 없습니다.</p><% } %>
+  <% notes.forEach(function (n) { %>
+    <div class="note">
+      <% if (n.ok) { %>
+        <h3><%= n.note.title %></h3>
+        <div style="white-space:pre-wrap"><%= n.note.body %></div>
+      <% } else { %>
+        <div class="tag tag-fail">복호화 실패: <%= n.error %></div>
+      <% } %>
+      <div class="small muted" style="margin-top:8px">저장소에 실제 저장된 값 (<%= n.rec.alg %>)</div>
+      <div class="cipher">iv  = <%= n.rec.iv %><br>ct  = <%= n.rec.ct %><br>tag = <%= n.rec.tag %></div>
+      <div style="margin-top:8px; display:flex; gap:8px">
+        <a class="btn btn-sm" href="/notes/<%= n.rec.id %>/crypto-test">🧪 암호 실험 (변조 / 다른 키)</a>
+        <form method="post" action="/notes/<%= n.rec.id %>/delete" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-sm" type="submit">삭제</button>
+        </form>
+      </div>
+    </div>
+  <% }) %>
+</section>
+<%- include('partials/foot') %>

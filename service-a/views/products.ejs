@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<section class="card">
+  <h2>🛍️ 상품 목록 <span class="small muted">— <%= user.name %> 님, Keycloak 인증으로 접근 중</span></h2>
+  <div class="products">
+    <% products.forEach(function (p) { %>
+      <div class="product">
+        <div class="emoji"><%= p.emoji %></div>
+        <div><b><%= p.name %></b></div>
+        <div class="price"><%= won(p.price) %></div>
+        <form method="post" action="/orders">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="productId" value="<%= p.id %>">
+          <select name="qty" style="width:70px"><% for (var q = 1; q <= 5; q++) { %><option><%= q %></option><% } %></select>
+          <button class="btn btn-primary" type="submit">주문하기</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+  <p class="hint">주문 시 서버가 <b>ES256 디지털 서명 전자영수증</b>을 발급합니다 → <a href="/orders">내 주문 · 전자영수증 보기</a></p>
+</section>
+<%- include('partials/foot') %>

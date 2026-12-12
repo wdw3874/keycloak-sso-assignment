@@ -1,0 +1,39 @@
+<%- include('partials/head') %>
+<section class="card">
+  <h2>🧾 내 주문 · 전자영수증 (ES256 서명)</h2>
+  <p class="small muted">서명 키: ECDSA P-256 (prime256v1) · kid=<span class="mono"><%= kid %></span> · 공개키: <a href="/.well-known/jwks.json">/.well-known/jwks.json</a></p>
+  <% if (!orders.length) { %>
+    <p class="muted">아직 주문이 없습니다. <a href="/products">상품 보러 가기</a></p>
+  <% } %>
+  <% orders.forEach(function (o) { %>
+    <div class="note" <% if (o.id === newId) { %>style="border-color: var(--brand); background: var(--brand-soft)"<% } %>>
+      <h3><%= o.id %> <% if (o.id === newId) { %><span class="tag tag-ok">방금 주문</span><% } %></h3>
+      <div><%= o.items.map(function (i) { return i.name + ' × ' + i.qty; }).join(', ') %> — <b><%= won(o.amount) %></b>
+        <span class="small muted">· <%= new Date(o.createdAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false }) %></span></div>
+      <div class="small muted" style="margin-top:8px">전자영수증 (JWS = Header.Payload.Signature)</div>
+      <div class="cipher receipt"><%= o.receipt %></div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+        <form method="post" action="/receipts/verify" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="receipt" value="<%= o.receipt %>">
+          <button class="btn" type="submit">✅ 서명 검증</button>
+        </form>
+        <form method="post" action="/receipts/verify" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="receipt" value="<%= o.receipt %>">
+          <input type="hidden" name="tamper" value="amount">
+          <button class="btn btn-danger" type="submit">⚠️ 금액을 100원으로 변조 후 검증</button>
+        </form>
+      </div>
+    </div>
+  <% }) %>
+</section>
+<section class="card">
+  <h3>직접 붙여넣어 검증하기</h3>
+  <form method="post" action="/receipts/verify">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <textarea class="mono" name="receipt" rows="4" placeholder="eyJhbGciOiJFUzI1NiIs..."></textarea>
+    <p><button class="btn btn-primary" type="submit">검증</button></p>
+  </form>
+</section>
+<%- include('partials/foot') %>

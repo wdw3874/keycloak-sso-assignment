@@ -1,0 +1,29 @@
+<%- include('partials/head') %>
+<section class="card">
+  <h2>🧾 전자영수증 서명 검증 (ES256)</h2>
+  <% if (result.ok) { %>
+    <div class="result-big result-ok" id="verify-result">✅ 서명 유효 — 서비스 A 가 발급한 원본 영수증입니다</div>
+  <% } else { %>
+    <div class="result-big result-fail" id="verify-result">❌ 서명 검증 실패 — 위·변조된 영수증입니다</div>
+    <p class="mono small"><%= result.error %></p>
+  <% } %>
+  <% if (tampered) { %>
+    <p class="notice notice-fail">시연: payload 의 amount 를 <b><%= won(tampered.before) %> → <%= won(tampered.after) %></b> 로 바꾸고 서명(Signature)은 그대로 두었습니다. 공개키로 검증하면 서명이 맞지 않습니다.</p>
+  <% } %>
+  <div class="grid-2">
+    <div>
+      <div class="small muted">Header</div>
+      <pre class="jwt jwt-h"><%= JSON.stringify(result.decoded.header || {}, null, 2) %></pre>
+      <div class="small muted">Signature (r‖s, 64 bytes)</div>
+      <pre class="jwt jwt-s"><%= result.decoded.signature || '' %></pre>
+    </div>
+    <div>
+      <div class="small muted">Payload</div>
+      <pre class="jwt jwt-p"><%= JSON.stringify(result.decoded.payload || {}, null, 2) %></pre>
+    </div>
+  </div>
+  <pre class="json">// service-a/receipts.js
+const { payload } = await jwtVerify(jws, publicKey, { issuer: '<%= cfg.baseUrl %>', algorithms: ['ES256'] });</pre>
+  <p><a class="btn" href="/orders">← 주문 목록</a></p>
+</section>
+<%- include('partials/foot') %>

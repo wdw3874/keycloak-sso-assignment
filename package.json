@@ -10,7 +10,7 @@
     "test:sso": "node scripts/sso-e2e.js"
   },
   "engines": {
-    "node": ">=18.18"
+    "node": ">=20.12"
   },
   "license": "MIT",
   "dependencies": {
